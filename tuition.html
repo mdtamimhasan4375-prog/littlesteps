@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuition & Fees — LittleSteps Preschool, Uttara</title><meta name="description" content="Transparent preschool tuition in Uttara, Dhaka. Monthly and term fees, sibling discounts, transport and meal add-ons, online payment by bKash, Nagad or card.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Tuition & fees</p><h1 style="font-size:2.4rem">Clear fees, no surprises</h1>
+<p class="lead">Every program fee below is the full monthly price. Term payment saves 5%, annual payment saves 12%, and each additional sibling receives 10% off tuition.</p>
+<div style="overflow-x:auto"><table id="fee-table">
+<thead><tr><th>Program</th><th>Ages</th><th>Monthly</th><th>Per term (4 months)</th><th>Admission fee</th><th></th></tr></thead>
+<tbody></tbody></table></div>
+<p class="muted" style="font-size:.9rem">Optional add-ons: school transport within Uttara ৳1,500/month · hot meal plan ৳2,000/month. Summer Camp fee covers the full 4-week camp.</p>
+
+<div class="grid2" style="align-items:start;margin-top:36px">
+<div class="panel">
+<h2>🧮 Fee calculator</h2>
+<label for="c-program">Program</label><select id="c-program"></select>
+<label for="c-plan">Payment plan</label>
+<select id="c-plan"><option value="monthly">Monthly</option><option value="term">Per term — 4 months, save 5%</option><option value="annual">Annual — 10 months, save 12%</option></select>
+<label for="c-siblings">Children enrolling from your family</label>
+<select id="c-siblings"><option value="1">1 child</option><option value="2">2 children (2nd child 10% off)</option><option value="3">3 children (2nd &amp; 3rd 10% off)</option></select>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="c-transport" style="width:auto"> Add school transport (৳1,500/month per child)</label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="c-meal" style="width:auto"> Add hot meal plan (৳2,000/month per child)</label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="c-admission" style="width:auto" checked> Include one-time admission fee</label>
+<label for="c-promo">Promo code</label><input id="c-promo" placeholder="Try FIRSTSTEP10">
+<div id="calc-out" style="margin-top:18px"></div>
+</div>
+
+<form class="panel" id="pay-form" novalidate>
+<h2>💳 Pay online</h2>
+<p class="muted">Pay the amount from the calculator by bKash, Nagad or card. You will get a receipt with a reference code instantly.</p>
+<label>Payment method</label>
+<div class="slots" id="methods">
+<button type="button" class="slot daybtn sel" data-method="bKash">bKash</button>
+<button type="button" class="slot daybtn" data-method="Nagad">Nagad</button>
+<button type="button" class="slot daybtn" data-method="Card">Debit / Credit card</button>
+</div>
+<label for="p-name">Parent name *</label><input id="p-name" placeholder="Name on the account">
+<label for="p-account" id="p-account-label">bKash number *</label><input id="p-account" placeholder="01XXXXXXXXX">
+<label for="p-email">Email for receipt *</label><input id="p-email" type="email" placeholder="you@example.com">
+<p class="err" id="err"></p>
+<button class="btn green" type="submit" style="width:100%" id="pay-btn">Pay now</button>
+<p class="muted" style="font-size:.88rem">Payments are recorded in your parent portal with a downloadable-style receipt reference.</p>
+</form>
+</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#fee-table tbody').innerHTML=PROGRAMS.map(p=>`<tr><td><b>${p.name}</b><br><span class="muted" style="font-size:.86rem">${p.time} · ${p.days}</span></td><td>${p.age}</td><td><b>${taka(p.fee)}</b></td><td>${taka(Math.round(p.fee*4*0.95))}</td><td>${p.admission?taka(p.admission):'Included'}</td><td><a class="btn small ghost" href="admissions.html?program=${p.id}">Apply</a></td></tr>`).join('');
+$('#c-program').innerHTML=PROGRAMS.map(p=>`<option value="${p.id}">${p.name} — ${taka(p.fee)}/month</option>`).join('');
+let method='bKash',calc={};
+function calculate(){
+  const p=PROGRAMS.find(x=>x.id===$('#c-program').value);
+  const plan=$('#c-plan').value,kids=+$('#c-siblings').value;
+  const months=plan==='monthly'?1:plan==='term'?4:10;
+  const discount=plan==='monthly'?0:plan==='term'?0.05:0.12;
+  let tuition=p.fee*months*(1-discount);
+  const siblingSaving=kids>1?p.fee*months*(1-discount)*0.10*(kids-1):0;
+  tuition=tuition*kids-siblingSaving;
+  const addons=(( $('#c-transport').checked?1500:0)+($('#c-meal').checked?2000:0))*months*kids;
+  let admission=$('#c-admission').checked?p.admission*kids:0;
+  const promo=$('#c-promo').value.trim().toUpperCase();
+  const promoSaving=promo==='FIRSTSTEP10'?Math.round(admission*0.10):0;
+  admission-=promoSaving;
+  const total=Math.round(tuition+addons+admission);
+  calc={program:p,plan,kids,months,tuition:Math.round(tuition),addons,admission,promo:promoSaving?promo:'',promoSaving,total};
+  $('#calc-out').innerHTML=`<div class="panel" style="box-shadow:none">
+  <div class="listitem"><span>Tuition — ${p.name}, ${kids} child${kids>1?'ren':''}, ${months} month${months>1?'s':''}${discount?' (plan discount applied)':''}${kids>1?', sibling discount applied':''}</span><b>${taka(calc.tuition)}</b></div>
+  ${addons?`<div class="listitem"><span>Transport / meal add-ons</span><b>${taka(addons)}</b></div>`:''}
+  ${$('#c-admission').checked?`<div class="listitem"><span>Admission fee${promoSaving?' (FIRSTSTEP10: 10% off applied)':''}</span><b>${taka(admission)}</b></div>`:''}
+  <div class="listitem"><span><b>Total to pay</b></span><span class="price">${taka(total)}</span></div></div>`;
+  $('#pay-btn').textContent='Pay '+taka(total)+' by '+method;
+  return calc;
+}
+['c-program','c-plan','c-siblings','c-transport','c-meal','c-admission','c-promo'].forEach(id=>$('#'+id).addEventListener('input',calculate));
+$$('#methods .slot').forEach(b=>b.addEventListener('click',()=>{method=b.dataset.method;$$('#methods .slot').forEach(x=>x.classList.toggle('sel',x===b));
+  $('#p-account-label').textContent=method==='Card'?'Card number *':method+' number *';
+  $('#p-account').placeholder=method==='Card'?'4242 4242 4242 4242':'01XXXXXXXXX';calculate()}));
+const u=currentUser();if(u){$('#p-name').value=u.name;$('#p-email').value=u.email}
+calculate();
+$('#pay-form').addEventListener('submit',e=>{e.preventDefault();calculate();
+  const name=$('#p-name').value.trim(),account=$('#p-account').value.trim(),email=$('#p-email').value.trim().toLowerCase();
+  const err=m=>{$('#err').textContent=m};
+  if(name.length<3)return err('Please enter the parent name.');
+  if(method==='Card'){if(account.replace(/[\s-]/g,'').length<15)return err('Please enter a valid card number.')}
+  else if(!validPhone(account))return err('Please enter a valid '+method+' number, e.g. 01712345678.');
+  if(!validEmail(email))return err('Please enter a valid email for your receipt.');
+  err('');
+  const ref=refCode('LSP');
+  const list=store.get('payments',[]);
+  const pay={ref,name,email,method,accountLast4:account.replace(/\D/g,'').slice(-4),program:calc.program.name,plan:calc.plan,kids:calc.kids,total:calc.total,promo:calc.promo,status:'Paid',created:new Date().toISOString()};
+  list.push(pay);store.set('payments',list);
+  openModal(`<button class="x" onclick="closeModal()" aria-label="Close">×</button>
+  <div style="text-align:center"><div style="font-size:3rem">🧾</div><h2>Payment successful!</h2></div>
+  <div class="listitem"><span>Receipt reference</span><b>${ref}</b></div>
+  <div class="listitem"><span>Program</span><b>${calc.program.name}</b></div>
+  <div class="listitem"><span>Plan</span><b>${calc.plan} · ${calc.kids} child${calc.kids>1?'ren':''}</b></div>
+  <div class="listitem"><span>Paid by</span><b>${method} ····${pay.accountLast4}</b></div>
+  ${calc.promo?`<div class="listitem"><span>Promo</span><b>${calc.promo} (−${taka(calc.promoSaving)})</b></div>`:''}
+  <div class="listitem"><span><b>Total paid</b></span><span class="price">${taka(calc.total)}</span></div>
+  <p class="muted">A receipt has been sent to ${esc(email)} and saved in your parent portal.</p>
+  <div class="row" style="justify-content:center"><a class="btn" href="dashboard.html">View in parent portal</a><button class="btn ghost" onclick="closeModal()">Done</button></div>`);
+});
+</script></body></html>

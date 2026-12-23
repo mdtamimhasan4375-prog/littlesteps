@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a Campus Tour — LittleSteps Preschool, Uttara</title><meta name="description" content="Book a private tour or Saturday open house at LittleSteps Preschool, Sector 6, Uttara, Dhaka. See classrooms, meet teachers and try the garden.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Visit us · Sector 6, Uttara</p><h1 style="font-size:2.4rem">Book a campus tour</h1>
+<p class="lead">Tours run Sunday to Thursday during school hours, plus a family open house every Saturday at 10:00 AM. Your child is welcome — the garden and book corner are ready.</p>
+<div class="grid2" style="align-items:start">
+<form class="panel" id="tour-form" novalidate>
+<h2>Choose your visit</h2>
+<label>Tour type</label>
+<div class="slots" id="types">
+<button type="button" class="slot daybtn sel" data-type="Private tour">👨‍👩‍👧 Private tour (30 min)</button>
+<button type="button" class="slot daybtn" data-type="Saturday open house">🎈 Saturday open house</button>
+</div>
+<label>Pick a day (next 14 days)</label>
+<div class="slots" id="days"></div>
+<label>Pick a time</label>
+<div class="slots" id="times"><span class="muted">Choose a day to see open times.</span></div>
+<div class="formgrid">
+<div><label for="name">Your name *</label><input id="name" placeholder="Parent name"></div>
+<div><label for="phone">Mobile number *</label><input id="phone" placeholder="01XXXXXXXXX"></div>
+</div>
+<label for="email">Email address *</label><input id="email" type="email" placeholder="you@example.com">
+<div class="formgrid">
+<div><label for="visitors">Visitors (adults + children)</label><select id="visitors"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div><label for="interest">Program you are interested in</label><select id="interest"></select></div>
+</div>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" id="agree" style="width:auto;margin-top:4px"> I agree to sign in at the gate with photo ID and follow the campus safety rules during our visit. *</label>
+<p class="muted" style="font-size:.9rem">🎁 Tour fee is <b>৳500</b>, fully waived for families who apply within 7 days of visiting — and enrolment this term includes code <b>FIRSTSTEP10</b> for 10% off the admission fee.</p>
+<p class="err" id="err"></p>
+<button class="btn coral" type="submit" style="width:100%">Confirm tour booking</button>
+</form>
+<div>
+<img src="images/reading.jpg" alt="Children reading together in the LittleSteps book corner" style="width:100%;height:300px;object-fit:cover;border-radius:28px;box-shadow:var(--shadow)">
+<div class="panel" style="margin-top:20px">
+<h3>What you will see</h3>
+<ul style="color:var(--muted);padding-left:20px;margin:0">
+<li>All five classrooms during real morning activities</li>
+<li>The shaded garden, sand pit and water-play area</li>
+<li>Our book corner, art wall and Montessori room</li>
+<li>A chat with the head teacher about fees and settling in</li>
+</ul>
+<p class="muted">📍 House 7, Road 12, Sector 6, Uttara, Dhaka 1230<br>📞 <a href="tel:+8801700000000"><b>+880 1700-000000</b></a></p>
+</div></div>
+</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+const TOUR_TIMES=['9:00 AM','10:00 AM','11:00 AM','12:00 PM','2:00 PM','3:30 PM'];
+let sel={type:'Private tour',date:'',time:''};
+$('#interest').innerHTML='<option>Not sure yet</option>'+PROGRAMS.map(p=>`<option>${p.name}</option>`).join('');
+const u=currentUser();if(u){$('#name').value=u.name;$('#email').value=u.email;if(u.phone)$('#phone').value=u.phone}
+$$('#types .slot').forEach(b=>b.addEventListener('click',()=>{sel.type=b.dataset.type;$$('#types .slot').forEach(x=>x.classList.toggle('sel',x===b));renderDays()}));
+function renderDays(){
+  const days=nextDays(14).filter(d=>sel.type!=='Saturday open house'||d.getDay()===6);
+  sel.date='';sel.time='';$('#times').innerHTML='<span class="muted">Choose a day to see open times.</span>';
+  $('#days').innerHTML=days.map(d=>`<button type="button" class="slot daybtn" data-date="${isoDay(d)}">${fmtDay(d)}</button>`).join('')||'<span class="muted">No open-house Saturdays in the next 14 days — please call us.</span>';
+  $$('#days .daybtn').forEach(b=>b.addEventListener('click',()=>{
+    sel.date=b.dataset.date;sel.time='';
+    $$('#days .daybtn').forEach(x=>x.classList.toggle('sel',x===b));
+    const times=sel.type==='Saturday open house'?['10:00 AM']:TOUR_TIMES;
+    $('#times').innerHTML=times.map(tm=>{const taken=slotTaken('tour',sel.date,tm,'tours');return `<button type="button" class="slot" ${taken?'disabled':''} data-time="${tm}">${tm}${taken?' · full':''}</button>`}).join('');
+    $$('#times .slot:not(:disabled)').forEach(tb=>tb.addEventListener('click',()=>{sel.time=tb.dataset.time;$$('#times .slot').forEach(x=>x.classList.toggle('sel',x===tb))}));
+  }));
+}
+renderDays();
+$('#tour-form').addEventListener('submit',e=>{e.preventDefault();
+  const name=$('#name').value.trim(),phone=$('#phone').value.trim(),email=$('#email').value.trim().toLowerCase();
+  const err=m=>{$('#err').textContent=m};
+  if(!sel.date)return err('Please pick a day for your tour.');
+  if(!sel.time)return err('Please pick an open time slot.');
+  if(name.length<3)return err('Please enter your name.');
+  if(!validPhone(phone))return err('Please enter a valid Bangladeshi mobile number, e.g. 01712345678.');
+  if(!validEmail(email))return err('Please enter a valid email address.');
+  if(!$('#agree').checked)return err('Please agree to the gate sign-in and safety rules.');
+  err('');
+  const ref=refCode('LST');
+  const list=store.get('tours',[]);
+  list.push({ref,key:'tour',type:sel.type,date:sel.date,time:sel.time,name,phone,email,visitors:$('#visitors').value,interest:$('#interest').value,status:'Confirmed',created:new Date().toISOString()});
+  store.set('tours',list);
+  openModal(`<button class="x" onclick="closeModal()" aria-label="Close">×</button>
+  <div style="text-align:center"><div style="font-size:3rem">🎈</div><h2>Tour booked!</h2>
+  <p class="muted">${sel.type} on <b>${sel.date}</b> at <b>${sel.time}</b> for ${$('#visitors').value} visitors. We look forward to meeting you, ${esc(name.split(' ')[0])}!</p>
+  <p>Your reference code<br><span class="badge sky" style="font-size:1.05rem;padding:8px 18px">${ref}</span></p>
+  <p class="muted">Please bring photo ID for gate sign-in. The ৳500 tour fee is waived when you apply within 7 days.</p>
+  <div class="row" style="justify-content:center"><a class="btn" href="admissions.html">Start an application</a><a class="btn ghost" href="dashboard.html">View in parent portal</a></div></div>`);
+  renderDays();
+});
+</script></body></html>

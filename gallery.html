@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Gallery — LittleSteps Preschool, Uttara</title><meta name="description" content="Inside LittleSteps Preschool in Uttara, Dhaka: classrooms, art, reading, music and garden play for ages 2–6.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Life at LittleSteps</p><h1 style="font-size:2.4rem">Our photo gallery</h1>
+<p class="lead">Morning circles, messy art, story picnics and piano sing-alongs — a look inside a normal, happy week. Tap any photo to view it larger.</p>
+<div class="toolbar" id="filters"></div>
+<div class="gallery" id="grid"></div>
+<div class="panel" style="margin-top:34px;text-align:center">
+<h2>Want to see it in person?</h2>
+<p class="muted">Photos are lovely, but the giggles are better live. Book a tour and bring your little one along.</p>
+<a class="btn coral" href="tour.html">Book a campus tour</a>
+</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+const cats=['All',...new Set(GALLERY.map(g=>g[1]))];
+let active='All',visible=[];
+$('#filters').innerHTML=cats.map(c=>`<button class="slot daybtn ${c==='All'?'sel':''}" data-cat="${c}">${c}</button>`).join('');
+$$('#filters .slot').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.cat;$$('#filters .slot').forEach(x=>x.classList.toggle('sel',x===b));render()}));
+function render(){
+  visible=GALLERY.map((g,i)=>({g,i})).filter(x=>active==='All'||x.g[1]===active);
+  $('#grid').innerHTML=visible.map((x,pos)=>`<figure onclick="lightbox(${pos})" tabindex="0" role="button" aria-label="View photo: ${esc(x.g[2])}" onkeydown="if(event.key==='Enter')lightbox(${pos})"><img src="${x.g[0]}" alt="${esc(x.g[2])} at LittleSteps Preschool" loading="lazy"><figcaption>${x.g[2]}<br><span class="badge sky">${x.g[1]}</span></figcaption></figure>`).join('');
+}
+function lightbox(pos){
+  const x=visible[pos];if(!x)return;
+  openModal(`<button class="x" onclick="closeModal()" aria-label="Close">×</button>
+  <div class="lightbox"><img src="${x.g[0]}" alt="${esc(x.g[2])} at LittleSteps Preschool">
+  <h3>${x.g[2]}</h3><p class="muted"><span class="badge sky">${x.g[1]}</span> · Photo ${pos+1} of ${visible.length}</p>
+  <div class="row" style="justify-content:space-between">
+  <button class="btn small ghost" onclick="lightbox(${(pos-1+visible.length)%visible.length})">← Previous</button>
+  <a class="btn small" href="tour.html">Book a tour</a>
+  <button class="btn small ghost" onclick="lightbox(${(pos+1)%visible.length})">Next →</button></div></div>`);
+}
+render();
+</script></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Teachers — LittleSteps Preschool, Uttara</title><meta name="description" content="Meet the LittleSteps Preschool teachers in Uttara, Dhaka — qualified early-years specialists for Toddler Playgroup to Kindergarten. Book a parent meeting online.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Meet the team</p><h1 style="font-size:2.4rem">Teachers who know every child</h1>
+<p class="lead">Every LittleSteps teacher is early-years qualified, first-aid certified and background-checked. Search by name or filter by class, then book a 20-minute parent meeting in an open slot.</p>
+<div class="toolbar">
+<input id="q" type="search" placeholder="Search teachers by name or qualification…" aria-label="Search teachers">
+<select id="cls" aria-label="Filter by class"><option value="">All classes</option></select>
+</div>
+<p class="muted" id="count"></p>
+<div class="grid" id="grid"></div>
+<div class="panel" style="margin-top:34px">
+<h2>How we keep children safe</h2>
+<div class="grid3">
+<div><h3>🪪 Verified staff</h3><p class="muted">National ID, reference and background checks for every teacher and carer before their first day.</p></div>
+<div><h3>⛑️ First-aid certified</h3><p class="muted">At least two first-aid certified adults on site at all times, with a stocked sick bay and hospital protocol.</p></div>
+<div><h3>🔐 Photo-ID pickup</h3><p class="muted">Children leave only with adults on your approved pickup list, checked against photo ID at the gate.</p></div>
+</div></div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#cls').innerHTML='<option value="">All classes</option>'+[...new Set(TEACHERS.map(t=>t.cls))].map(c=>`<option>${c}</option>`).join('');
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),cls=$('#cls').value;
+  const list=TEACHERS.filter(t=>(!q||(t.name+' '+t.qual+' '+t.cls).toLowerCase().includes(q))&&(!cls||t.cls===cls));
+  $('#count').textContent=list.length+' teacher'+(list.length===1?'':'s')+' found';
+  $('#grid').innerHTML=list.length?list.map(teacherCard).join(''):'<div class="panel"><h3>No teachers match that search</h3><p class="muted">Try another name or class.</p></div>';
+}
+['q','cls'].forEach(id=>$('#'+id).addEventListener('input',render));
+render();
+</script></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programs — LittleSteps Preschool, Uttara</title><meta name="description" content="Eight preschool programs for ages 2–7 in Uttara, Dhaka: Toddler Playgroup, Nursery, Pre-KG, Kindergarten, Montessori, after-school care, weekend club and summer camp.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Programs · Ages 2–7</p><h1 style="font-size:2.4rem">Programs for every little step</h1>
+<p class="lead">Search, filter by age or category, and sort by monthly fee. Tap ♥ to save a program to your favourites — they will be waiting in your parent portal.</p>
+<div class="toolbar">
+<input id="q" type="search" placeholder="Search programs, e.g. Montessori, art, toddler…" aria-label="Search programs">
+<select id="age" aria-label="Filter by age"><option value="">All ages</option><option value="2">Age 2</option><option value="3">Age 3</option><option value="4">Age 4</option><option value="5">Age 5</option><option value="6">Age 6</option><option value="7">Age 7</option></select>
+<select id="cat" aria-label="Filter by category"><option value="">All categories</option><option>Early Years</option><option>Kindergarten</option><option>Montessori</option><option>Care &amp; Clubs</option></select>
+<select id="sort" aria-label="Sort programs"><option value="pop">Sort: Most loved</option><option value="low">Fee: Low to high</option><option value="high">Fee: High to low</option><option value="age">Age: Youngest first</option></select>
+</div>
+<p class="muted" id="count"></p>
+<div class="grid" id="grid"></div>
+<div class="panel" style="margin-top:34px;text-align:center">
+<h2>Not sure which class fits your child?</h2>
+<p class="muted">Enter your child's date of birth on the admissions page and we will recommend the right program instantly.</p>
+<div class="row" style="justify-content:center"><a class="btn coral" href="admissions.html">Check age eligibility</a><a class="btn ghost" href="tour.html">Book a tour first</a></div>
+</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),age=$('#age').value,cat=$('#cat').value,sort=$('#sort').value;
+  let list=PROGRAMS.filter(p=>(!q||(p.name+' '+p.cat+' '+p.desc).toLowerCase().includes(q))&&(!age||(+age>=p.ageMin&&+age<=p.ageMax))&&(!cat||p.cat===cat));
+  if(sort==='low')list.sort((a,b)=>a.fee-b.fee);else if(sort==='high')list.sort((a,b)=>b.fee-a.fee);
+  else if(sort==='age')list.sort((a,b)=>a.ageMin-b.ageMin);else list.sort((a,b)=>b.rating-a.rating);
+  $('#count').textContent=list.length+' program'+(list.length===1?'':'s')+' found';
+  $('#grid').innerHTML=list.length?list.map(programCard).join(''):'<div class="panel"><h3>No programs match that search</h3><p class="muted">Try a different age or category — or <a href="contact.html"><b>ask us</b></a> and we will help you choose.</p></div>';
+}
+['q','age','cat','sort'].forEach(id=>$('#'+id).addEventListener('input',render));
+render();
+</script></body></html>

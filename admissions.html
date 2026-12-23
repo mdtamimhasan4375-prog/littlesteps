@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admissions — LittleSteps Preschool, Uttara</title><meta name="description" content="Apply to LittleSteps Preschool in Uttara, Dhaka. Check age eligibility by date of birth and submit your application online in minutes.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Admissions · January 2027 term open</p><h1 style="font-size:2.4rem">Joining LittleSteps is easy</h1>
+<div class="steps" style="margin:26px 0 40px">
+<div class="step"><span class="num" style="background:var(--coral)">1</span><h3>Book a tour</h3><p class="muted">See the classrooms, meet teachers and let your child try the garden.</p><a class="btn small ghost" href="tour.html">Book a tour</a></div>
+<div class="step"><span class="num" style="background:var(--yellow2)">2</span><h3>Apply online</h3><p class="muted">Fill in the form below — it takes about three minutes and you get a reference code instantly.</p></div>
+<div class="step"><span class="num" style="background:var(--green)">3</span><h3>Play visit</h3><p class="muted">Your child joins a relaxed 45-minute play session while we chat with you about routines and needs.</p></div>
+<div class="step"><span class="num" style="background:var(--sky)">4</span><h3>Enrol & settle in</h3><p class="muted">Pay the admission fee online, then start with our gentle two-week settling-in plan.</p></div>
+</div>
+
+<div class="grid2" style="align-items:start">
+<div class="panel">
+<h2>🎂 Age eligibility checker</h2>
+<p class="muted">Enter your child's date of birth and we will recommend the right program for the January 2027 term.</p>
+<label for="dob-check">Child's date of birth</label>
+<input id="dob-check" type="date">
+<button class="btn sky" id="check-btn" style="margin-top:16px;width:100%">Check recommended program</button>
+<div id="check-result" style="margin-top:16px"></div>
+</div>
+
+<form class="panel" id="apply-form" novalidate>
+<h2>Application form</h2>
+<div class="formgrid">
+<div><label for="parent">Parent / guardian name *</label><input id="parent" placeholder="e.g. Nabila Rahman"></div>
+<div><label for="phone">Mobile number *</label><input id="phone" placeholder="01XXXXXXXXX"></div>
+</div>
+<label for="email">Email address *</label><input id="email" type="email" placeholder="you@example.com">
+<div class="formgrid">
+<div><label for="child">Child's full name *</label><input id="child" placeholder="e.g. Ayan Rahman"></div>
+<div><label for="dob">Child's date of birth *</label><input id="dob" type="date"></div>
+</div>
+<div class="formgrid">
+<div><label for="program">Program *</label><select id="program"></select></div>
+<div><label for="term">Preferred start term *</label><select id="term"><option value="">Choose a term</option><option>January 2027</option><option>April 2027</option><option>July 2027</option><option>October 2027</option></select></div>
+</div>
+<label for="notes">Anything we should know? (allergies, routines, siblings at LittleSteps)</label>
+<textarea id="notes" rows="3" placeholder="Optional"></textarea>
+<p class="err" id="err"></p>
+<button class="btn coral" type="submit" style="width:100%">Submit application</button>
+<p class="muted" style="font-size:.88rem">We reply within two working days to arrange your play visit. Your details stay in your parent portal.</p>
+</form>
+</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#program').innerHTML='<option value="">Choose a program</option>'+PROGRAMS.map(p=>`<option value="${p.id}">${p.name} (ages ${p.age}) — ${taka(p.fee)}/month</option>`).join('');
+const pre=new URLSearchParams(location.search).get('program');
+if(pre&&PROGRAMS.some(p=>p.id===pre))$('#program').value=pre;
+const u=currentUser();if(u){$('#parent').value=u.name;$('#email').value=u.email;if(u.phone)$('#phone').value=u.phone}
+function ageYears(dob){const now=new Date(),d=new Date(dob);let a=now.getFullYear()-d.getFullYear();const m=now.getMonth()-d.getMonth();if(m<0||(m===0&&now.getDate()<d.getDate()))a--;const months=(now.getFullYear()-d.getFullYear())*12+(now.getMonth()-d.getMonth())-(now.getDate()<d.getDate()?1:0);return{years:a,months}}
+function recommend(dob){const{years,months}=ageYears(dob);
+  if(months<24)return{ok:false,msg:`Your child is ${months} months old. LittleSteps welcomes children from age 2 — you can join the Toddler Playgroup waitlist now and we will hold your place.`};
+  const core=PROGRAMS.filter(p=>['toddler','nursery','prekg','kg'].includes(p.id));
+  const fit=core.find(p=>years>=p.ageMin&&years<p.ageMax)||(years>=6?PROGRAMS.find(p=>p.id==='kg'):null);
+  if(!fit)return{ok:false,msg:'Your child may be ready for primary school. Our Kindergarten team can still help with a readiness assessment — contact us to chat.'};
+  return{ok:true,program:fit,msg:`At ${years} years ${months%12} months, the perfect fit is <b>${fit.name}</b> (ages ${fit.age}, ${fit.time}, ${taka(fit.fee)}/month). ${fit.seats} seats are left for the next term.`}}
+$('#check-btn').addEventListener('click',()=>{
+  const dob=$('#dob-check').value;
+  if(!dob){toast('Please choose your child\'s date of birth');return}
+  if(new Date(dob)>new Date()){toast('Date of birth cannot be in the future');return}
+  const r=recommend(dob);
+  $('#check-result').innerHTML=`<div class="panel" style="box-shadow:none"><p style="margin:0">${r.msg}</p>${r.ok?`<div class="row" style="margin-top:12px"><button class="btn small" onclick="useProgram('${r.program.id}')">Apply for ${r.program.name}</button><a class="btn small ghost" href="tour.html">Book a tour</a></div>`:''}</div>`;
+  $('#dob').value=dob;
+});
+function useProgram(id){$('#program').value=id;$('#apply-form').scrollIntoView({behavior:'smooth'});toast('Program selected — complete the form to apply')}
+$('#apply-form').addEventListener('submit',e=>{e.preventDefault();
+  const parent=$('#parent').value.trim(),phone=$('#phone').value.trim(),email=$('#email').value.trim().toLowerCase(),
+        child=$('#child').value.trim(),dob=$('#dob').value,program=$('#program').value,term=$('#term').value,notes=$('#notes').value.trim();
+  const err=m=>{$('#err').textContent=m};
+  if(parent.length<3)return err('Please enter the parent or guardian name.');
+  if(!validPhone(phone))return err('Please enter a valid Bangladeshi mobile number, e.g. 01712345678.');
+  if(!validEmail(email))return err('Please enter a valid email address.');
+  if(child.length<2)return err('Please enter your child\'s full name.');
+  if(!dob||new Date(dob)>new Date())return err('Please enter your child\'s date of birth.');
+  if(!program)return err('Please choose a program.');
+  if(!term)return err('Please choose a preferred start term.');
+  err('');
+  const p=PROGRAMS.find(x=>x.id===program);const ref=refCode('LSA');
+  const list=store.get('applications',[]);
+  list.push({ref,parent,phone,email,child,dob,programId:program,program:p.name,term,notes,status:'Received',created:new Date().toISOString()});
+  store.set('applications',list);
+  openModal(`<button class="x" onclick="closeModal()" aria-label="Close">×</button>
+  <div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>Application received!</h2>
+  <p class="muted">Thank you, ${esc(parent.split(' ')[0])}. <b>${esc(child)}</b> is on the list for <b>${p.name}</b> starting <b>${term}</b>.</p>
+  <p>Your reference code<br><span class="badge sky" style="font-size:1.05rem;padding:8px 18px">${ref}</span></p>
+  <p class="muted">We will call ${esc(phone)} within two working days to arrange a play visit.</p>
+  <div class="row" style="justify-content:center"><a class="btn" href="tour.html">Book a campus tour</a><a class="btn ghost" href="dashboard.html">View in parent portal</a></div></div>`);
+  e.target.reset();if(u){$('#parent').value=u.name;$('#email').value=u.email}
+});
+</script></body></html>

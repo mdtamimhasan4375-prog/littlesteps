@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — LittleSteps Preschool, Uttara</title><meta name="description" content="Contact LittleSteps Preschool, House 7, Road 12, Sector 6, Uttara, Dhaka. Call, email or send us a message about admissions and tours.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap">
+<p class="eyebrow">Contact us</p><h1 style="font-size:2.4rem">We would love to hear from you</h1>
+<div class="grid2" style="align-items:start">
+<form class="panel" id="form" novalidate>
+<h2>Send a message</h2>
+<label for="name">Your name *</label><input id="name" placeholder="Parent name">
+<div class="formgrid">
+<div><label for="email">Email *</label><input id="email" type="email" placeholder="you@example.com"></div>
+<div><label for="phone">Mobile number</label><input id="phone" placeholder="01XXXXXXXXX"></div>
+</div>
+<label for="topic">Topic</label>
+<select id="topic"><option>Admissions</option><option>Campus tour</option><option>Tuition &amp; fees</option><option>After-school care</option><option>Something else</option></select>
+<label for="msg">Your message *</label><textarea id="msg" rows="5" placeholder="How can we help?"></textarea>
+<p class="err" id="err"></p>
+<button class="btn" type="submit" style="width:100%">Send message</button>
+</form>
+<div>
+<img src="images/hands.jpg" alt="Children raising hands during morning circle at LittleSteps" style="width:100%;height:260px;object-fit:cover;border-radius:28px;box-shadow:var(--shadow)">
+<div class="panel" style="margin-top:20px">
+<h3>Visit or call</h3>
+<p class="muted">📍 House 7, Road 12, Sector 6<br>Uttara, Dhaka 1230, Bangladesh</p>
+<p class="muted">📞 <a href="tel:+8801700000000"><b>+880 1700-000000</b></a><br>✉ <a href="mailto:hello@littlesteps.example"><b>hello@littlesteps.example</b></a></p>
+<p class="muted">🕘 School hours: Sun–Thu, 8:30 AM – 1:00 PM<br>After-school care until 6:00 PM<br>Office: Sun–Thu, 8:00 AM – 4:00 PM</p>
+<div class="row"><a class="btn small coral" href="tour.html">Book a tour</a><a class="btn small ghost" href="faq.html">Read the FAQ</a></div>
+</div></div>
+</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+const u=currentUser();if(u){$('#name').value=u.name;$('#email').value=u.email;if(u.phone)$('#phone').value=u.phone}
+$('#form').addEventListener('submit',e=>{e.preventDefault();
+const name=$('#name').value.trim(),email=$('#email').value.trim().toLowerCase(),phone=$('#phone').value.trim(),msg=$('#msg').value.trim();
+const err=m=>{$('#err').textContent=m};
+if(name.length<3)return err('Please enter your name.');
+if(!validEmail(email))return err('Please enter a valid email address.');
+if(phone&&!validPhone(phone))return err('Please enter a valid Bangladeshi mobile number, or leave it blank.');
+if(msg.length<10)return err('Please write a message of at least 10 characters.');
+err('');
+const list=store.get('messages',[]);
+list.push({name,email,phone,topic:$('#topic').value,msg,created:new Date().toISOString()});
+store.set('messages',list);
+openModal(`<button class="x" onclick="closeModal()" aria-label="Close">×</button>
+<div style="text-align:center"><div style="font-size:3rem">💌</div><h2>Message sent!</h2>
+<p class="muted">Thank you, ${esc(name.split(' ')[0])}. Our office replies within one working day — usually much sooner.</p>
+<button class="btn" onclick="closeModal()">Done</button></div>`);
+e.target.reset();if(u){$('#name').value=u.name;$('#email').value=u.email}
+});
+</script></body></html>

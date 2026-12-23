@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parent Portal — LittleSteps Preschool</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap" id="dash"></div></section>
+<script src="app.js"></script>
+<script>
+if(requireLogin()){
+const u=currentUser();
+const mine=(key)=>store.get(key,[]).filter(x=>x.email===u.email);
+function save(key,list){const all=store.get(key,[]).filter(x=>x.email!==u.email);store.set(key,all.concat(list))}
+function statusBadge(s){return `<span class="badge ${s==='Cancelled'?'red':s==='Paid'||s==='Confirmed'?'green':'sky'}">${s}</span>`}
+function render(){
+  const apps=mine('applications'),tours=mine('tours'),pays=mine('payments'),meets=mine('meetings'),kids=store.get('children_'+u.email,[]),favList=PROGRAMS.filter(p=>favs().includes(p.id));
+  $('#dash').innerHTML=`
+  <p class="eyebrow">Parent portal</p><h1 style="font-size:2.3rem">Hello, ${esc(u.name.split(' ')[0])}! 👋</h1>
+  <p class="muted">Your applications, tours, meetings, payments and child profiles — all in one place.</p>
+  <div class="dashgrid">
+    <div class="panel"><b>${apps.filter(a=>a.status!=='Cancelled').length}</b>Applications</div>
+    <div class="panel"><b>${tours.filter(t=>t.status!=='Cancelled').length}</b>Tour bookings</div>
+    <div class="panel"><b>${meets.filter(m=>m.status!=='Cancelled').length}</b>Teacher meetings</div>
+    <div class="panel"><b>${taka(pays.reduce((s,p)=>s+p.total,0))}</b>Total paid</div>
+  </div>
+
+  <div class="panel" style="margin-bottom:22px"><h2>📋 My applications</h2>
+  ${apps.length?apps.map((a,i)=>`<div class="listitem"><div><b>${esc(a.child)}</b> — ${a.program}<br><span class="muted">${a.ref} · Start ${a.term} · Applied ${a.created.slice(0,10)}</span></div>
+  <div class="row">${statusBadge(a.status)}${a.status!=='Cancelled'?`<button class="btn small ghost" onclick="cancelItem('applications',${i},'application')">Cancel</button>`:''}</div></div>`).join(''):'<p class="muted">No applications yet. <a href="admissions.html"><b>Start an application</b></a> — it takes three minutes.</p>'}
+  </div>
+
+  <div class="panel" style="margin-bottom:22px"><h2>🎈 Tour bookings</h2>
+  ${tours.length?tours.map((t,i)=>`<div class="listitem"><div><b>${t.type}</b> — ${t.date} at ${t.time}<br><span class="muted">${t.ref} · ${t.visitors} visitors · Interested in ${esc(t.interest)}</span></div>
+  <div class="row">${statusBadge(t.status)}${t.status!=='Cancelled'?`<button class="btn small ghost" onclick="cancelItem('tours',${i},'tour booking')">Cancel</button>`:''}</div></div>`).join(''):'<p class="muted">No tours booked. <a href="tour.html"><b>Book a campus tour</b></a> and come see the smiles.</p>'}
+  </div>
+
+  <div class="panel" style="margin-bottom:22px"><h2>👩‍🏫 Teacher meetings</h2>
+  ${meets.length?meets.map((m,i)=>`<div class="listitem"><div><b>${m.teacher}</b> — ${m.date} at ${m.time}<br><span class="muted">${m.ref} · 20-minute parent meeting</span></div>
+  <div class="row">${statusBadge(m.status)}${m.status!=='Cancelled'?`<button class="btn small ghost" onclick="cancelItem('meetings',${i},'meeting')">Cancel</button>`:''}</div></div>`).join(''):'<p class="muted">No meetings booked. <a href="teachers.html"><b>Meet our teachers</b></a> and pick an open slot.</p>'}
+  </div>
+
+  <div class="panel" style="margin-bottom:22px"><h2>🧾 Payments & receipts</h2>
+  ${pays.length?pays.map(p=>`<div class="listitem"><div><b>${p.program}</b> — ${p.plan} plan, ${p.kids} child${p.kids>1?'ren':''}<br><span class="muted">${p.ref} · ${p.method} ····${p.accountLast4} · ${p.created.slice(0,10)}${p.promo?' · Promo '+p.promo:''}</span></div>
+  <div class="row"><b>${taka(p.total)}</b>${statusBadge(p.status)}</div></div>`).join(''):'<p class="muted">No payments yet. <a href="tuition.html"><b>See tuition & pay online</b></a>.</p>'}
+  </div>
+
+  <div class="panel" style="margin-bottom:22px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🧒 Child profiles</h2><button class="btn small" onclick="childForm(-1)">+ Add child</button></div>
+  ${kids.length?kids.map((k,i)=>`<div class="listitem"><div><b>${esc(k.name)}</b><br><span class="muted">Born ${k.dob}${k.program?' · '+esc(k.program):''}${k.allergies?' · Allergies: '+esc(k.allergies):''}${k.pickup?' · Pickup: '+esc(k.pickup):''}</span></div>
+  <div class="row"><button class="btn small ghost" onclick="childForm(${i})">Edit</button><button class="btn small ghost" onclick="deleteChild(${i})">Delete</button></div></div>`).join(''):'<p class="muted">Add your child\'s profile so teachers know allergies, routines and who may pick them up.</p>'}
+  </div>
+
+  <div class="panel" style="margin-bottom:22px"><h2>♥ Favourite programs</h2>
+  ${favList.length?`<div class="grid">${favList.map(programCard).join('')}</div>`:'<p class="muted">No favourites yet. Tap ♥ on any <a href="programs.html"><b>program card</b></a> to save it here.</p>'}
+  </div>
+
+  <div class="panel"><h2>📣 School notices</h2>
+  ${NOTICES.map(n=>`<div class="listitem"><div><b>${n[0]}</b><br><span class="muted">${n[1]}</span></div></div>`).join('')}
+  </div>`;
+}
+window.cancelItem=(key,i,label)=>{
+  openModal(`<button class="x" onclick="closeModal()" aria-label="Close">×</button><h2>Cancel this ${label}?</h2>
+  <p class="muted">This cannot be undone, but you can always book or apply again.</p>
+  <div class="row"><button class="btn coral" onclick="doCancel('${key}',${i})">Yes, cancel it</button><button class="btn ghost" onclick="closeModal()">Keep it</button></div>`);
+};
+window.doCancel=(key,i)=>{const list=mine(key);list[i].status='Cancelled';save(key,list);closeModal();toast('Cancelled. We hope to see you another time!');render()};
+window.childForm=(i)=>{
+  const kids=store.get('children_'+u.email,[]);const k=i>=0?kids[i]:{name:'',dob:'',program:'',allergies:'',pickup:''};
+  openModal(`<button class="x" onclick="closeModal()" aria-label="Close">×</button><h2>${i>=0?'Edit':'Add'} child profile</h2>
+  <label>Child's name *</label><input id="k-name" value="${esc(k.name)}" placeholder="Full name">
+  <label>Date of birth *</label><input id="k-dob" type="date" value="${k.dob||''}">
+  <label>Program / class</label><select id="k-program"><option value="">Not enrolled yet</option>${PROGRAMS.map(p=>`<option ${k.program===p.name?'selected':''}>${p.name}</option>`).join('')}</select>
+  <label>Allergies or medical notes</label><input id="k-allergies" value="${esc(k.allergies||'')}" placeholder="e.g. Peanut allergy">
+  <label>Approved pickup persons</label><input id="k-pickup" value="${esc(k.pickup||'')}" placeholder="e.g. Mother, grandmother">
+  <p class="err" id="k-err"></p>
+  <button class="btn" style="width:100%" onclick="saveChild(${i})">Save profile</button>`);
+};
+window.saveChild=(i)=>{
+  const name=$('#k-name').value.trim(),dob=$('#k-dob').value;
+  if(name.length<2){$('#k-err').textContent='Please enter your child\'s name.';return}
+  if(!dob||new Date(dob)>new Date()){$('#k-err').textContent='Please enter a valid date of birth.';return}
+  const kids=store.get('children_'+u.email,[]);
+  const entry={name,dob,program:$('#k-program').value,allergies:$('#k-allergies').value.trim(),pickup:$('#k-pickup').value.trim()};
+  if(i>=0)kids[i]=entry;else kids.push(entry);
+  store.set('children_'+u.email,kids);closeModal();toast('Child profile saved');render();
+};
+window.deleteChild=(i)=>{const kids=store.get('children_'+u.email,[]);kids.splice(i,1);store.set('children_'+u.email,kids);toast('Child profile deleted');render()};
+render();
+}
+</script></body></html>

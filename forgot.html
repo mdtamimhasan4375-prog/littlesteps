@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset Password — LittleSteps Preschool</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap authwrap">
+<p class="eyebrow" style="text-align:center">No worries</p><h1 style="font-size:2.2rem;text-align:center">Reset your password</h1>
+<form class="panel" id="form" novalidate>
+<p class="muted">Enter the email on your parent account and choose a new password. You will be logged in straight away.</p>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="pw">New password (at least 6 characters)</label><input id="pw" type="password" autocomplete="new-password" placeholder="Choose a new password">
+<label for="pw2">Confirm new password</label><input id="pw2" type="password" autocomplete="new-password" placeholder="Type it again">
+<p class="err" id="err"></p>
+<button class="btn sky" type="submit" style="width:100%">Reset password</button>
+<p class="muted" style="text-align:center">Remembered it? <a href="login.html"><b>Back to log in</b></a></p>
+</form></div></section>
+<script src="app.js"></script>
+<script>
+$('#form').addEventListener('submit',async e=>{e.preventDefault();
+const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value,pw2=$('#pw2').value;
+const err=m=>{$('#err').textContent=m};
+if(!validEmail(email))return err('Please enter a valid email address.');
+const list=users();const u=list.find(x=>x.email===email);
+if(!u)return err('No account found with this email. Check the address or create an account.');
+if(pw.length<6)return err('Password must be at least 6 characters.');
+if(pw!==pw2)return err('Passwords do not match.');
+u.salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+u.hash=await hashPw(pw,u.salt);
+store.set('users',list);store.set('session',email);
+toast('Password reset — welcome back, '+u.name.split(' ')[0]+'!');
+setTimeout(()=>location.href='dashboard.html',700);});
+</script></body></html>

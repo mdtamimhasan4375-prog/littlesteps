@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parent Log In — LittleSteps Preschool</title><link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap authwrap">
+<p class="eyebrow" style="text-align:center">Welcome back</p><h1 style="font-size:2.2rem;text-align:center">Parent log in</h1>
+<form class="panel" id="form" novalidate>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Your password">
+<p class="err" id="err"></p>
+<button class="btn" type="submit" style="width:100%">Log in</button>
+<p class="muted" style="text-align:center"><a href="forgot.html"><b>Forgot your password?</b></a></p>
+<p class="muted" style="text-align:center">New to LittleSteps? <a href="signup.html"><b>Create a parent account</b></a></p>
+</form></div></section>
+<script src="app.js"></script>
+<script>
+$('#form').addEventListener('submit',async e=>{e.preventDefault();
+const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value;
+const u=users().find(x=>x.email===email);
+if(!u||await hashPw(pw,u.salt)!==u.hash){$('#err').textContent='Email or password is incorrect. Please try again.';return}
+store.set('session',email);toast('Welcome back, '+u.name.split(' ')[0]+'!');
+setTimeout(()=>location.href='dashboard.html',700);});
+</script></body></html>

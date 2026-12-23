@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ — LittleSteps Preschool, Uttara</title><meta name="description" content="Answers for parents: admissions age, fees, settling in, meals, transport, safety and after-school care at LittleSteps Preschool, Uttara, Dhaka.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="section"><div class="wrap" style="max-width:820px">
+<p class="eyebrow">Parent questions</p><h1 style="font-size:2.4rem">Frequently asked questions</h1>
+<div class="toolbar"><input id="q" type="search" placeholder="Search questions, e.g. fees, transport, settling…" aria-label="Search frequently asked questions"></div>
+<div id="list"></div>
+<div class="panel" style="margin-top:30px;text-align:center">
+<h2>Still curious?</h2>
+<p class="muted">Send us a message or come and see a normal morning for yourself.</p>
+<div class="row" style="justify-content:center"><a class="btn" href="contact.html">Contact us</a><a class="btn ghost" href="tour.html">Book a tour</a></div>
+</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+const FAQS=[
+['What age can my child start?','Children join Toddler Playgroup from age 2, Nursery at 3, Pre-Kindergarten at 4 and Kindergarten at 5. Use the age checker on the admissions page to find the right class for your child\'s date of birth.'],
+['How much are the fees?','Monthly tuition ranges from ৳3,500 for the Weekend Art & Music Club to ৳9,000 for Montessori Morning, with core classes between ৳6,500 and ৳8,000. Term payment saves 5%, annual payment saves 12%, and each additional sibling gets 10% off tuition. See the full table on the tuition page.'],
+['Is there an admission fee?','Yes — a one-time admission fee of ৳10,000 for core classes (৳12,000 for Montessori, less for clubs and care). Code FIRSTSTEP10 takes 10% off it when you pay online.'],
+['How does settling in work?','Every child follows a gentle two-week settling plan: short first days, a parent nearby at first, then gradually longer mornings as confidence grows. Teachers send photo updates throughout.'],
+['What are class sizes and ratios?','Toddler Playgroup is 1:6, Nursery and Montessori 1:8, Pre-KG and Kindergarten 1:10 — with two adults in every early-years room.'],
+['Do you provide meals and transport?','Yes. Our hot meal plan is ৳2,000/month with a rotating menu shared in the parent portal, and school transport within Uttara is ৳1,500/month with a trained attendant on every route.'],
+['How do you keep children safe?','A gated campus, CCTV in shared areas, photo-ID checks against your approved pickup list, first-aid certified staff on every shift, and background-checked teachers and carers.'],
+['Can I pay fees online?','Yes — pay by bKash, Nagad or card on the tuition page and get an instant receipt reference, saved in your parent portal.'],
+['What if my child is not toilet trained yet?','That is completely fine for Toddler Playgroup and Nursery. Our carers support gentle toilet learning at your child\'s pace, in partnership with you.'],
+['Do you offer after-school care?','Yes, Sunday to Thursday until 6:00 PM for ages 3–7, including homework help and a hot snack, at ৳4,500/month.'],
+['Which primary schools do graduates join?','Our Kindergarten graduates move to leading English-medium and Bangla-medium primary schools across Uttara and Dhaka, with readiness reports and interview practice included.'],
+['Can I visit before applying?','Absolutely — book a private tour on any school morning or join the Saturday open house at 10:00 AM. Children are welcome, and the ৳500 tour fee is waived when you apply within 7 days.'],
+];
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=FAQS.filter(f=>!q||(f[0]+' '+f[1]).toLowerCase().includes(q));
+  $('#list').innerHTML=list.length?list.map(f=>`<div class="faqitem"><button type="button" aria-expanded="false">${f[0]}<span>＋</span></button><div class="ans">${f[1]}</div></div>`).join('')
+    :'<div class="panel"><h3>No answers match that search</h3><p class="muted">Try different words, or <a href="contact.html"><b>ask us directly</b></a>.</p></div>';
+  $$('#list .faqitem button').forEach(b=>b.addEventListener('click',()=>{
+    const item=b.parentElement,open=item.classList.toggle('open');
+    b.setAttribute('aria-expanded',open);b.querySelector('span').textContent=open?'－':'＋';
+  }));
+}
+$('#q').addEventListener('input',render);
+render();
+</script></body></html>
